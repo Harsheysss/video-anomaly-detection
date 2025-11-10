@@ -1,10 +1,10 @@
 # Driver Fatigue & Discomfort Detection System
 ## Time Series Anomaly Detection using Computer Vision
 
-### 🎯 Project Overview
+###  Project Overview
 This system detects drowsiness and discomfort in drivers using **spatiotemporal anomaly detection**. Unlike traditional frame-by-frame detection, this approach models **temporal patterns** in facial behavior to identify fatigue and distraction.
 
-### 🔬 Technical Approach
+###  Technical Approach
 
 #### **1. Feature Extraction (Computer Vision)**
 - **Eye Aspect Ratio (EAR)**: Detects eye closure patterns
@@ -29,7 +29,7 @@ This system detects drowsiness and discomfort in drivers using **spatiotemporal 
    - Flags unusual temporal patterns
    - More robust to individual variations
 
-### 📊 Features Tracked
+###  Features Tracked
 | Feature | Normal Range | Anomaly Indicator |
 |---------|--------------|-------------------|
 | Eye Aspect Ratio (EAR) | 0.25 - 0.35 | < 0.25 (closed eyes) |
@@ -38,7 +38,7 @@ This system detects drowsiness and discomfort in drivers using **spatiotemporal 
 | Head Yaw | -15° to 15° | > 30° (turned away) |
 | Head Roll | -10° to 10° | > 20° (tilted head) |
 
-### 🚀 Quick Start
+###  Quick Start
 
 #### Installation
 ```bash
@@ -56,7 +56,7 @@ pip install -r requirements.txt
 python maincode.py
 ```
 
-### 📋 Usage Modes
+###  Usage Modes
 
 #### **Mode 1: Simple Real-time Detection**
 - No training required
@@ -87,7 +87,7 @@ python maincode.py
 - Useful for debugging and demos
 - Supports common video formats
 
-### 🏗️ Architecture
+###  Architecture
 
 ```
 Input: Video Frame
@@ -114,7 +114,7 @@ Simple Alerts          Anomaly Score
 Visual Feedback + Warnings
 ```
 
-### 🧠 LSTM Autoencoder Architecture (PyTorch)
+###  LSTM Autoencoder Architecture (PyTorch)
 
 ```
 Input: (30, 5) - 30 timesteps, 5 features
@@ -139,16 +139,16 @@ Device: CUDA (GPU) if available, else CPU
 Anomaly: MSE > threshold
 ```
 
-### 📈 Why This is Better Than Basic CCTV Detection
+###  Why This is Better Than Basic CCTV Detection
+ 
+ **Temporal Understanding**: Models behavior over time, not just snapshots  
+ **Personalized**: Adapts to individual baseline patterns  
+ **Multi-modal**: Combines eye, mouth, and head pose information  
+ **Explainable**: Visual feedback shows which features triggered alerts  
+ **Real-world Application**: Directly applicable to fleet safety, autonomous vehicles  
+ **Research-grade**: Uses state-of-the-art deep learning techniques  
 
-✅ **Temporal Understanding**: Models behavior over time, not just snapshots  
-✅ **Personalized**: Adapts to individual baseline patterns  
-✅ **Multi-modal**: Combines eye, mouth, and head pose information  
-✅ **Explainable**: Visual feedback shows which features triggered alerts  
-✅ **Real-world Application**: Directly applicable to fleet safety, autonomous vehicles  
-✅ **Research-grade**: Uses state-of-the-art deep learning techniques  
-
-### 🎓 Key Differentiators
+###  Key Differentiators
 
 | Generic CCTV Detection | This Project |
 |------------------------|--------------|
@@ -158,7 +158,7 @@ Anomaly: MSE > threshold
 | No personalization | **Individual baseline modeling** |
 | Binary alerts | **Gradual anomaly scoring** |
 
-### 📊 Expected Results
+###  Expected Results
 
 - **Detection Accuracy**: 85-95% (with proper training)
 - **False Positive Rate**: <5% (ML-based)
@@ -166,7 +166,7 @@ Anomaly: MSE > threshold
 - **Alert Latency**: ~1 second (sequence buffer time)
 - **GPU Acceleration**: Up to 10x faster training with CUDA
 
-### 🔧 Customization
+###  Customization
 
 Adjust thresholds in `DriverMonitoringSystem` class:
 ```python
@@ -180,14 +180,14 @@ Modify sequence length:
 system = DriverMonitoringSystem(sequence_length=60)  # 2 seconds at 30fps
 ```
 
-### 📦 Datasets for Enhancement
+###  Datasets for Enhancement
 
 - **NTHU Drowsy Driver Detection Dataset**
 - **YawDD (Yawning Detection Dataset)**
 - **UTDrive**
 - **EyeBlink8**
 
-### 🎯 Future Enhancements
+###  Future Enhancements
 
 - [ ] Add voice alerts
 - [ ] Multi-person detection (taxi/uber scenarios)
@@ -196,7 +196,7 @@ system = DriverMonitoringSystem(sequence_length=60)  # 2 seconds at 30fps
 - [ ] Mobile app integration
 - [ ] Fatigue scoring over trip duration
 
-### 📝 Project Report Structure
+###  Project Report Structure
 
 1. **Introduction**: Driver safety statistics, motivation
 2. **Literature Review**: Existing drowsiness detection methods
@@ -209,17 +209,17 @@ system = DriverMonitoringSystem(sequence_length=60)  # 2 seconds at 30fps
 6. **Discussion**: Limitations, real-world applicability
 7. **Conclusion**: Impact and future work
 
-### 🏆 What Makes This Stand Out
+###  What Makes This Stand Out
 
-✨ **Novel Application**: Time series anomaly detection in driver monitoring  
-✨ **Deep Learning**: LSTM Autoencoder for temporal modeling  
-✨ **GPU Accelerated**: PyTorch with CUDA support for fast training and inference  
-✨ **Practical**: Real-time implementation with visual feedback  
-✨ **Scalable**: Can be deployed in vehicles, fleet management  
-✨ **Explainable**: Clear feature visualization and alert reasoning  
-✨ **Modern Stack**: PyTorch instead of older TensorFlow implementations  
+ **Novel Application**: Time series anomaly detection in driver monitoring  
+ **Deep Learning**: LSTM Autoencoder for temporal modeling  
+ **GPU Accelerated**: PyTorch with CUDA support for fast training and inference  
+ **Practical**: Real-time implementation with visual feedback  
+ **Scalable**: Can be deployed in vehicles, fleet management  
+ **Explainable**: Clear feature visualization and alert reasoning  
+ **Modern Stack**: PyTorch instead of older TensorFlow implementations  
 
-### 📞 Controls
+###  Controls
 
 - **'q'**: Quit application
 - **'s'**: Save current frame

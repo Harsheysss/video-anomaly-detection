@@ -52,7 +52,9 @@ class FacialFeatureExtractor:
         # Landmark indices for eyes and mouth
         self.LEFT_EYE = [362, 385, 387, 263, 373, 380]
         self.RIGHT_EYE = [33, 160, 158, 133, 153, 144]
-        self.MOUTH = [61, 291, 39, 181, 0, 17, 269, 405]
+        # Better mouth landmarks: [left, right, top, bottom, inner_top, inner_bottom]
+        # Using outer lip landmarks for better yawn detection
+        self.MOUTH_OUTER = [61, 291, 0, 17, 269, 405, 39, 181]
         
     def eye_aspect_ratio(self, eye_landmarks):
         """Calculate Eye Aspect Ratio (EAR)"""
@@ -68,14 +70,19 @@ class FacialFeatureExtractor:
     
     def mouth_aspect_ratio(self, mouth_landmarks):
         """Calculate Mouth Aspect Ratio (MAR) for yawn detection"""
-        # Vertical distances
-        A = distance.euclidean(mouth_landmarks[2], mouth_landmarks[6])
-        B = distance.euclidean(mouth_landmarks[3], mouth_landmarks[7])
-        # Horizontal distance
-        C = distance.euclidean(mouth_landmarks[0], mouth_landmarks[4])
+        # Using more reliable vertical and horizontal distances
+        # mouth_landmarks: [61, 291, 0, 17, 269, 405, 39, 181]
         
-        # MAR formula
-        mar = (A + B) / (2.0 * C)
+        # Top lip to bottom lip (vertical distances)
+        A = distance.euclidean(mouth_landmarks[2], mouth_landmarks[3])  # 0 to 17
+        B = distance.euclidean(mouth_landmarks[4], mouth_landmarks[5])  # 269 to 405
+        C = distance.euclidean(mouth_landmarks[6], mouth_landmarks[7])  # 39 to 181
+        
+        # Left to right (horizontal distance)
+        D = distance.euclidean(mouth_landmarks[0], mouth_landmarks[1])  # 61 to 291
+        
+        # MAR formula: average vertical / horizontal
+        mar = (A + B + C) / (3.0 * D)
         return mar
     
     def head_pose_angles(self, landmarks, frame_width, frame_height):
@@ -155,7 +162,7 @@ class FacialFeatureExtractor:
         avg_ear = (left_ear + right_ear) / 2.0
         
         # Extract mouth landmarks and calculate MAR
-        mouth = [landmarks_px[i] for i in self.MOUTH]
+        mouth = [landmarks_px[i] for i in self.MOUTH_OUTER]
         mar = self.mouth_aspect_ratio(mouth)
         
         # Calculate head pose
@@ -365,11 +372,16 @@ class DriverMonitoringSystem:
         
         # Simple threshold-based detection parameters
         self.EAR_THRESHOLD = 0.25
-        self.MAR_THRESHOLD = 0.6
+        self.MAR_THRESHOLD = 0.65  # Adjusted for new MAR calculation method
         self.CONSECUTIVE_FRAMES = 15
+        self.YAWN_CONSECUTIVE_FRAMES = 20  # Need sustained yawning to trigger alert
         
         self.drowsy_frames = 0
         self.yawn_frames = 0
+        
+        # MAR smoothing buffer to reduce noise
+        self.mar_history = deque(maxlen=5)
+        self.max_mar_seen = 0.0  # Track maximum MAR for calibration reference
         
         # ML-based detection
         if self.use_ml:
@@ -394,13 +406,24 @@ class DriverMonitoringSystem:
         if self.drowsy_frames >= self.CONSECUTIVE_FRAMES:
             alerts.append("DROWSINESS DETECTED!")
         
-        # Yawn detection
-        if features['mar'] > self.MAR_THRESHOLD:
+        # Yawn detection with smoothing - need sustained high MAR to avoid false positives
+        # Add current MAR to history buffer
+        self.mar_history.append(features['mar'])
+        
+        # Calculate smoothed MAR (average of last 5 frames)
+        smoothed_mar = np.mean(list(self.mar_history)) if len(self.mar_history) > 0 else features['mar']
+        
+        # Track maximum MAR for user reference
+        if features['mar'] > self.max_mar_seen:
+            self.max_mar_seen = features['mar']
+        
+        # Only trigger if SMOOTHED MAR exceeds threshold
+        if smoothed_mar > self.MAR_THRESHOLD:
             self.yawn_frames += 1
         else:
-            self.yawn_frames = max(0, self.yawn_frames - 1)
+            self.yawn_frames = max(0, self.yawn_frames - 3)  # Decrease even faster
         
-        if self.yawn_frames >= 10:
+        if self.yawn_frames >= self.YAWN_CONSECUTIVE_FRAMES:
             alerts.append("YAWNING DETECTED!")
         
         # Head pose - checking for distraction
@@ -454,8 +477,18 @@ class DriverMonitoringSystem:
                     cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
         
         y_offset += 30
-        cv2.putText(frame, f"MAR: {features['mar']:.3f}", (10, y_offset),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
+        # Color code MAR based on threshold
+        mar_color = (0, 0, 255) if features['mar'] > self.MAR_THRESHOLD else (255, 255, 255)
+        cv2.putText(frame, f"MAR: {features['mar']:.3f} (Threshold: {self.MAR_THRESHOLD})", (10, y_offset),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.6, mar_color, 2)
+        
+        y_offset += 30
+        cv2.putText(frame, f"MAR Max Seen: {self.max_mar_seen:.3f}", (10, y_offset),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.6, (200, 200, 200), 2)
+        
+        y_offset += 30
+        cv2.putText(frame, f"Yawn Counter: {self.yawn_frames}/{self.YAWN_CONSECUTIVE_FRAMES}", (10, y_offset),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.6, (200, 200, 200), 2)
         
         y_offset += 30
         cv2.putText(frame, f"Pitch: {features['pitch']:.1f}", (10, y_offset),
